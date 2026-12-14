@@ -1,0 +1,36 @@
+# Smoke-test configuration: tiny, synthetic images, a couple of minutes on a laptop.
+# Its only purpose is to prove the pipeline runs and learns. Numbers from this
+# config are NOT results and must not be reported as model quality.
+
+seed = 0
+
+[data]
+source = "synthetic"           # "synthetic" | "folder"
+train_height = 128             # pixels; multiple of 16
+fov_threshold = 0.04           # clean pixel counts as retina if max(R,G,B) > this
+n_synthetic = { train = 96, val = 24, test = 24 }
+
+[degradation]                  # uniform sampling ranges; PROVISIONAL, see README
+wb_gain_range = [0.75, 1.30]               # linear-light gain on R and on B (G = 1)
+exposure_range = [0.55, 1.25]              # linear-light gain on all channels
+gamma_range = [0.75, 1.45]                 # exponent on encoded values (>1 darkens)
+contrast_range = [0.60, 1.05]              # scale around mid-grey
+saturation_range = [0.55, 1.20]            # 0 = grey, 1 = unchanged
+illumination_strength_range = [0.0, 0.45]  # 0 = even; position-dependent darkening
+
+[model]
+lut_size = 17
+lut_n_basis = 3
+lut_thumbnail_size = 64
+unet_base_channels = 16
+
+[loss]
+lut_smooth_weight = 1e-4
+lut_monotonicity_weight = 10.0
+
+[train]
+device = "mps"                 # "mps" | "cuda" | "cpu"
+epochs = 12
+batch_size = 8
+learning_rate = 1e-3
+select_metric = "delta_e00"    # checkpoint with the best validation value is kept
